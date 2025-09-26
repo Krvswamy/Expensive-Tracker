@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Personal Expense Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      padding: 10px 20px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    table, th, td {
+      border: 1px solid #ddd;
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: center;
+    }
+
+    .summary {
+      margin-top: 20px;
+      padding: 10px;
+      background-color: #e9f5e9;
+      border: 1px solid #c5e1c5;
+      border-radius: 5px;
+    }
+
+    .credit { color: green; }
+    .debit { color: red; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Expense Tracker</h1>
+
+    <label for="date">Date:</label>
+    <input type="date" id="date" />
+
+    <label for="type">Type:</label>
+    <select id="type">
+      <option value="credit">Credit</option>
+      <option value="debit">Debit</option>
+    </select>
+
+    <label for="amount">Amount:</label>
+    <input type="number" id="amount" placeholder="Enter amount" />
+
+    <label for="description">Description:</label>
+    <input type="text" id="description" placeholder="Enter description" />
+
+    <button onclick="addTransaction()">Add Transaction</button>
+
+    <div class="summary">
+      <p><strong>Total Credit:</strong> ₹<span id="totalCredit">0</span></p>
+      <p><strong>Total Debit:</strong> ₹<span id="totalDebit">0</span></p>
+      <p><strong>Balance:</strong> ₹<span id="balance">0</span></p>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Type</th>
+          <th>Amount</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody id="transactionTableBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+
+    function addTransaction() {
+      const date = document.getElementById('date').value;
+      const type = document.getElementById('type').value;
+      const amount = parseFloat(document.getElementById('amount').value);
+      const description = document.getElementById('description').value;
+
+      if (!date || !amount || !description) {
+        alert("Please fill in all fields.");
+        return;
+      }
+
+      const transaction = {
+        date,
+        type,
+        amount,
+        description
+      };
+
+      transactions.push(transaction);
+      localStorage.setItem('transactions', JSON.stringify(transactions));
+      renderTransactions();
+      clearForm();
+    }
+
+    function clearForm() {
+      document.getElementById('date').value = '';
+      document.getElementById('type').value = 'credit';
+      document.getElementById('amount').value = '';
+      document.getElementById('description').value = '';
+    }
+
+    function renderTransactions() {
+      const tbody = document.getElementById('transactionTableBody');
+      tbody.innerHTML = '';
+
+      let totalCredit = 0;
+      let totalDebit = 0;
+
+      const currentMonth = new Date().getMonth();
+      const currentYear = new Date().getFullYear();
+
+      transactions.forEach(tx => {
+        const txDate = new Date(tx.date);
+        const isCurrentMonth = txDate.getMonth() === currentMonth && txDate.getFullYear() === currentYear;
+
+        if (isCurrentMonth) {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${tx.date}</td>
+            <td class="${tx.type}">${tx.type.charAt(0).toUpperCase() + tx.type.slice(1)}</td>
+            <td>₹${tx.amount}</td>
+            <td>${tx.description}</td>
+          `;
+          tbody.appendChild(row);
+
+          if (tx.type === 'credit') {
+            totalCredit += tx.amount;
+          } else {
+            totalDebit += tx.amount;
+          }
+        }
+      });
+
+      document.getElementById('totalCredit').textContent = totalCredit.toFixed(2);
+      document.getElementById('totalDebit').textContent = totalDebit.toFixed(2);
+      document.getElementById('balance').textContent = (totalCredit - totalDebit).toFixed(2);
+    }
+
+    // Initial render
+    renderTransactions();
+  </script>
+</body>
+</html>
